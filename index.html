@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>7 Months of Us — Kaushadha & Nilakshi 3D Art Gallery</title>
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --rose: #e8a598;
+      --bg-dark: rgba(18, 14, 16, 0.88);
+      --text-cream: #fdfbf7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #120e10;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      color: var(--text-cream);
+      touch-action: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Welcome / Start Overlay */
+    #start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at center, rgba(36, 24, 28, 0.92) 0%, rgba(12, 8, 10, 0.98) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      transition: opacity 0.6s ease;
+    }
+
+    #start-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .start-card {
+      max-width: 560px;
+      width: 100%;
+      background: rgba(28, 20, 23, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 20px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(212, 175, 55, 0.12);
+    }
+
+    .anniversary-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-light);
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .start-card h1 {
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      color: var(--text-cream);
+      font-weight: normal;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .start-card .subtitle {
+      color: var(--rose);
+      font-style: italic;
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+    }
+
+    .start-card p.desc {
+      color: rgba(253, 251, 247, 0.82);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      margin-bottom: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+      text-align: left;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .control-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: rgba(253, 251, 247, 0.85);
+    }
+
+    .control-box strong {
+      display: block;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #d4af37 0%, #b58922 100%);
+      color: #181214;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 32px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .primary-btn:hover, .primary-btn:active {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.5);
+    }
+
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(212, 175, 55, 0.18);
+    }
+
+    #folder-status {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #a9e3b4;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 18px;
+    }
+
+    /* HUD Top Bar */
+    #hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(18, 14, 16, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      backdrop-filter: blur(8px);
+      border-radius: 999px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 0.82rem;
+      color: var(--text-cream);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+
+    .hud-btn {
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--gold-light);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover {
+      background: rgba(212, 175, 55, 0.3);
+    }
+
+    /* Center Crosshair Dot */
+    #crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+      z-index: 10;
+      pointer-events: none;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    #crosshair.active {
+      transform: translate(-50%, -50%) scale(2.2);
+      background: var(--gold);
+    }
+
+    /* "Wanna look?" Proximity Prompt Button */
+    #wanna-look-prompt {
+      position: fixed;
+      bottom: 135px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      text-align: center;
+    }
+
+    #wanna-look-prompt.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .wanna-look-btn {
+      background: linear-gradient(135deg, rgba(28, 20, 24, 0.95) 0%, rgba(44, 30, 36, 0.95) 100%);
+      border: 2px solid var(--gold);
+      color: var(--text-cream);
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 22px rgba(212, 175, 55, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 18px rgba(212, 175, 55, 0.3); }
+      50% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 32px rgba(212, 175, 55, 0.65); }
+    }
+
+    .wanna-look-btn .frame-label {
+      font-size: 0.76rem;
+      color: var(--gold-light);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+
+    .wanna-look-btn .action-text {
+      font-size: 1.12rem;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .wanna-look-btn .key-hint {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.65);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Mobile Touch Controls (Joystick + Touch Look) */
+    #mobile-controls {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      height: 130px;
+      z-index: 25;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    #joystick-zone {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      position: relative;
+      pointer-events: auto;
+      touch-action: none;
+      backdrop-filter: blur(4px);
+    }
+
+    #joystick-knob {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--gold-light) 0%, var(--gold) 100%);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+
+    #joystick-label {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      bottom: -20px;
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.55);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      pointer-events: none;
+    }
+
+    #look-hint-pill {
+      background: rgba(18, 14, 16, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.65);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      pointer-events: none;
+    }
+
+    /* Photo Inspection Modal */
+    #photo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 7, 9, 0.88);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #photo-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: linear-gradient(160deg, #1f171a 0%, #140f11 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 20px;
+      max-width: 880px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(212, 175, 55, 0.15);
+    }
+
+    @media (max-width: 720px) {
+      .modal-card {
+        grid-template-columns: 1fr;
+        max-height: 94vh;
+      }
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+      #wanna-look-prompt {
+        bottom: 150px;
+      }
+    }
+
+    .modal-image-wrap {
+      background: #0b0809;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      position: relative;
+      min-height: 280px;
+    }
+
+    .modal-image-wrap img {
+      max-width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      border: 6px solid #2b2018;
+      outline: 2px solid var(--gold);
+      border-radius: 4px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-details {
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .modal-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-date-badge {
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      letter-spacing: 0.8px;
+    }
+
+    .modal-counter {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.78rem;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .modal-title {
+      font-size: 1.55rem;
+      color: var(--text-cream);
+      margin-top: 8px;
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .modal-note {
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: rgba(253, 251, 247, 0.9);
+      font-style: italic;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--gold);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+    }
+
+    /* Edit Form inside Modal */
+    #edit-form {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #edit-form.active {
+      display: flex;
+    }
+
+    #edit-form input, #edit-form textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #fff;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    #edit-form textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .nav-btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Hidden file inputs */
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D WebGL Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Subtle Center Crosshair -->
+  <div id="crosshair"></div>
+
+  <!-- Top HUD -->
+  <div id="hud-top">
+    <div class="hud-pill">
+      <span>🏛️ <strong>7 Months of Us</strong></span>
+      <span id="progress-text" style="color: var(--gold-light);">0 / 20 Viewed</span>
+      <button class="hud-btn" id="next-unviewed-btn" title="Teleport to next picture">✨ Next Memory</button>
+    </div>
+    <div class="hud-pill">
+      <button class="hud-btn" id="music-toggle-btn">🎵 Music: On</button>
+      <button class="hud-btn" id="custom-music-btn" title="Choose your own MP3/M4A song">🎼 Song</button>
+      <button class="hud-btn" id="load-folder-hud-btn" title="Select 'Pics of us' folder">📁 Load Photos</button>
+      <button class="hud-btn" id="export-phone-btn" title="Save single-file version with embedded photos to share on phone">📱 Save for Phone</button>
+    </div>
+  </div>
+
+  <!-- Proximity "Wanna look?" Button -->
+  <div id="wanna-look-prompt">
+    <button class="wanna-look-btn" id="wanna-look-btn">
+      <span class="frame-label" id="prompt-frame-title">Memory #1</span>
+      <span class="action-text">✨ Wanna look?</span>
+      <span class="key-hint">Tap here or press [E] / [Space]</span>
+    </button>
+  </div>
+
+  <!-- Mobile & Touch Controls -->
+  <div id="mobile-controls">
+    <div id="joystick-zone">
+      <div id="joystick-knob"></div>
+      <div id="joystick-label">Move</div>
+    </div>
+    <div id="look-hint-pill">Swipe screen to look around</div>
+  </div>
+
+  <!-- Photo Inspection Modal -->
+  <div id="photo-modal">
+    <div class="modal-card">
+      <div class="modal-image-wrap">
+        <img id="modal-img" src="" alt="Our Memory" />
+      </div>
+      <div class="modal-details">
+        <div>
+          <div class="modal-meta-top">
+            <span class="modal-date-badge" id="modal-date">May 11, 2026</span>
+            <span class="modal-counter" id="modal-counter">Memory 1 of 20</span>
+          </div>
+          <h2 class="modal-title" id="modal-title">Where Our Chapter Began</h2>
+          <p class="modal-note" id="modal-note"></p>
+
+          <!-- Inline Customizer -->
+          <div id="edit-form">
+            <input type="text" id="edit-title-input" placeholder="Caption / Title" />
+            <input type="text" id="edit-date-input" placeholder="Date (e.g. May 11, 2026)" />
+            <textarea id="edit-note-input" placeholder="Your short romantic note..."></textarea>
+            <div style="display:flex; gap:8px;">
+              <button class="hud-btn" id="save-edit-btn" style="background:var(--gold);color:#111;font-weight:bold;">Save Text</button>
+              <button class="hud-btn" id="replace-photo-btn">🖼️ Change Photo</button>
+              <button class="hud-btn" id="cancel-edit-btn">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <div class="nav-btn-group">
+            <button class="hud-btn" id="prev-memory-btn">← Prev</button>
+            <button class="hud-btn" id="next-memory-btn">Next →</button>
+            <button class="hud-btn" id="toggle-edit-btn">✏️ Edit Note</button>
+          </div>
+          <button class="primary-btn" id="close-modal-btn" style="padding: 9px 22px; font-size: 0.92rem;">Back to Gallery</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Welcome / Start Screen Overlay -->
+  <div id="start-overlay">
+    <div class="start-card">
+      <div class="anniversary-badge">Happy 7th Month Anniversary</div>
+      <h1>Kaushadha &amp; Nilakshi</h1>
+      <div class="subtitle">Our Interactive 3D Memory Gallery</div>
+      <p class="desc">
+        Step inside our private art gallery housing 20 framed memories from our journey together. Walk up to any frame and tap <strong>"Wanna look?"</strong> to view the photo, date, and note.
+      </p>
+
+      <div class="controls-grid">
+        <div class="control-box">
+          <strong>💻 On Laptop</strong>
+          Use <b>W A S D</b> or <b>Arrow Keys</b> to walk. Move or drag your mouse to look around. Press <b>E</b>, <b>Space</b>, or click <b>"Wanna look?"</b> near any photo.
+        </div>
+        <div class="control-box">
+          <strong>📱 On Phone</strong>
+          Use the <b>bottom-left joystick</b> to walk around, swipe anywhere on the screen to look, and tap <b>"Wanna look?"</b> when near a picture.
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary-btn" id="enter-gallery-btn">✨ Enter Our Gallery</button>
+      </div>
+      <div class="btn-row" style="margin-top: 12px;">
+        <button class="secondary-btn" id="start-load-folder-btn">📁 Select "Pics of us" Folder</button>
+        <button class="secondary-btn" id="start-load-files-btn">🖼️ Pick Photos</button>
+      </div>
+      <div id="folder-status"></div>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs for Folder, Multi-Photo, Single-Photo, and Custom Audio -->
+  <input type="file" id="folder-input" class="hidden-input" webkitdirectory directory multiple />
+  <input type="file" id="multi-photo-input" class="hidden-input" accept="image/*" multiple />
+  <input type="file" id="single-photo-input" class="hidden-input" accept="image/*" />
+  <input type="file" id="audio-file-input" class="hidden-input" accept="audio/*" />
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    /*************************************************************************
+     * 1. GALLERY MEMORIES DATA (20 Curated Memories from "Pics of us")
+     * Automatically loads matching filenames when in the same folder, or
+     * when the user selects their "Pics of us" folder.
+     *************************************************************************/
+    const DEFAULT_MEMORIES = [
+      {
+        id: 1,
+        file: "IMG_0760.jpg",
+        title: "Where Our Sunshine Began",
+        date: "May 11, 2026",
+        aspect: 2316 / 3088,
+        note: "Back in May when everything felt brand new—looking at you made every heavy day disappear in an instant."
+      },
+      {
+        id: 2,
+        file: "IMG_0924.jpg",
+        title: "Early June Smiles",
+        date: "June 3, 2026",
+        aspect: 2316 / 3088,
+        note: "Every time you smiled like this, I knew my heart had found its safest home with you, Nilakshi."
+      },
+      {
+        id: 3,
+        file: "IMG_1026.jpg",
+        title: "Quiet Moments Together",
+        date: "June 9, 2026",
+        aspect: 2316 / 3088,
+        note: "I didn't need to say a word—just being right beside you turned an ordinary afternoon into my favorite memory."
+      },
+      {
+        id: 4,
+        file: "IMG_1139.jpg",
+        title: "Counting the Days With You",
+        date: "June 29, 2026",
+        aspect: 2316 / 3088,
+        note: "As June came to a close, every single day with you kept filling my life with more warmth and happiness."
+      },
+      {
+        id: 5,
+        file: "IMG_1171.jpg",
+        title: "A Wider View of Us",
+        date: "July 3, 2026",
+        aspect: 5712 / 4284,
+        note: "Side by side in July—no matter where we go, walking through life with you feels effortless."
+      },
+      {
+        id: 6,
+        file: "IMG_1196.jpg",
+        title: "Golden Evening Glow",
+        date: "July 6, 2026",
+        aspect: 2316 / 3088,
+        note: "An evening captured in July that still makes my heart skip a beat every time I look back at it."
+      },
+      {
+        id: 7,
+        file: "IMG_1266.jpg",
+        title: "Mid-July Magic",
+        date: "July 15, 2026",
+        aspect: 2316 / 3088,
+        note: "Halfway through July, and my favorite place in the world was already wherever you were standing."
+      },
+      {
+        id: 8,
+        file: "IMG_1462.jpg",
+        title: "Two Hearts, One Frame",
+        date: "July 31, 2026",
+        aspect: 2316 / 3088,
+        note: "Every little glance we share says more than a thousand words ever could."
+      },
+      {
+        id: 9,
+        file: "IMG_1468.jpg",
+        title: "One Minute Later, Still Falling",
+        date: "July 31, 2026",
+        aspect: 4284 / 5712,
+        note: "Taken just a moment after the last photo—because one picture with you is never enough."
+      },
+      {
+        id: 10,
+        file: "IMG_9890.jpg",
+        title: "August Serendipity",
+        date: "August 12, 2026",
+        aspect: 2316 / 3088,
+        note: "In the middle of a busy week, you remained my calm, my laughter, and my favorite person."
+      },
+      {
+        id: 11,
+        file: "IMG_1617.jpg",
+        title: "Wrapped in Warmth",
+        date: "August 17, 2026",
+        aspect: 2316 / 3088,
+        note: "Thank you for seeing right through my silence and loving me with such honesty and grace."
+      },
+      {
+        id: 12,
+        file: "WhatsApp Image 2026-09-02 at 10.32.17.jpg",
+        title: "September Morning Note",
+        date: "September 2, 2026",
+        aspect: 738 / 1600,
+        note: "Even a quick snapshot saved on our phones holds a piece of forever when it's with you."
+      },
+      {
+        id: 13,
+        file: "WhatsApp Image 2026-09-04 at 00.17.12.jpg",
+        title: "Past Midnight Memories I",
+        date: "September 4, 2026",
+        aspect: 960 / 1280,
+        note: "Late-night conversations and shared smiles that made time stand completely still."
+      },
+      {
+        id: 14,
+        file: "WhatsApp Image 2026-09-04 at 00.17.12 (1).jpg",
+        title: "Past Midnight Memories II",
+        date: "September 4, 2026",
+        aspect: 959 / 1280,
+        note: "From the day we let our guard down, every memory with you has been a treasure I hold close."
+      },
+      {
+        id: 15,
+        file: "WhatsApp Image 2026-09-04 at 00.17.12 (2).jpg",
+        title: "Past Midnight Memories III",
+        date: "September 4, 2026",
+        aspect: 960 / 1280,
+        note: "No matter what life brings, having you in my corner makes me feel unstoppable."
+      },
+      {
+        id: 16,
+        file: "WhatsApp Image 2026-09-04 at 00.25.32.jpg",
+        title: "Close to My Heart",
+        date: "September 4, 2026",
+        aspect: 2316 / 3088,
+        note: "A frame I could look at a hundred times and still find a new reason to smile."
+      },
+      {
+        id: 17,
+        file: "WhatsApp Image 2026-09-04 at 00.26.03.jpg",
+        title: "Late-Night Magic",
+        date: "September 4, 2026",
+        aspect: 960 / 1280,
+        note: "Even in the quiet hours past midnight, every moment captured with you feels like home."
+      },
+      {
+        id: 18,
+        file: "IMG_1832.jpg",
+        title: "September Sunshine",
+        date: "September 7, 2026",
+        aspect: 3024 / 4032,
+        note: "Looking at this day in September reminds me how effortlessly you brighten every chapter of my life."
+      },
+      {
+        id: 19,
+        file: "1.png",
+        title: "Our Story in Art — Coffee & Sparks",
+        date: "October 22, 2026",
+        aspect: 768 / 1376,
+        note: "From campus rain to smiling over coffee at Barista—when a quiet spark turned into the love of my life."
+      },
+      {
+        id: 20,
+        file: "image.png",
+        title: "Seven Months & Forever to Go",
+        date: "November 2026 • 7th Month Anniversary",
+        aspect: 768 / 1376,
+        note: "I'll keep choosing you every single day, Nilakshi. Happy 7th month anniversary, my love!"
+      }
+    ];
+
+    // Load saved customizations if present in localStorage
+    let memories = JSON.parse(localStorage.getItem("kn_anniversary_memories_v1") || "null") || DEFAULT_MEMORIES;
+    const viewedSet = new Set();
+
+    /*************************************************************************
+     * 2. ROMANTIC WEB AUDIO BACKGROUND MUSIC (Synthesized Piano & Warm Strings
+     *    + Custom Audio File Support)
+     *************************************************************************/
+    class RomanticMusicBox {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.timer = null;
+        this.step = 0;
+        this.customAudio = null;
+        // Romantic chord progression: Fmaj7 -> C/E -> Dm7 -> Bbmaj7 -> F/C -> C7sus4
+        this.progression = [
+          { bass: 174.61, notes: [261.63, 329.63, 349.23, 440.00, 523.25] }, // Fmaj7
+          { bass: 164.81, notes: [261.63, 329.63, 392.00, 523.25, 659.25] }, // C/E
+          { bass: 146.83, notes: [293.66, 349.23, 440.00, 523.25, 587.33] }, // Dm7
+          { bass: 116.54, notes: [233.08, 293.66, 349.23, 440.00, 587.33] }, // Bbmaj7
+          { bass: 130.81, notes: [261.63, 349.23, 440.00, 523.25, 698.46] }, // F/C
+          { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88, 523.25] }  // Cmaj7
+        ];
+        this.arpPattern = [0, 1, 2, 4, 3, 2, 1, 3];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      playPianoNote(freq, duration = 2.4, volume = 0.06) {
+        if (!this.ctx || !this.isPlaying) return;
+        const now = this.ctx.currentTime;
+
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+
+        osc1.type = "triangle";
+        osc2.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1800, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration + 0.05);
+        osc2.stop(now + duration + 0.05);
+      }
+
+      playWarmPad(freq, duration = 4.2, volume = 0.028) {
+        if (!this.ctx || !this.isPlaying) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.8);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.1);
+      }
+
+      start() {
+        if (this.customAudio) {
+          this.isPlaying = true;
+          this.customAudio.play().catch(() => {});
+          return;
+        }
+        this.init();
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+
+        const tick = () => {
+          if (!this.isPlaying || this.customAudio) return;
+          const chordIdx = Math.floor(this.step / 8) % this.progression.length;
+          const subStep = this.step % 8;
+          const chord = this.progression[chordIdx];
+
+          if (subStep === 0) {
+            this.playWarmPad(chord.bass, 4.4, 0.04);
+            this.playWarmPad(chord.notes[0], 4.4, 0.02);
+          }
+
+          const noteIdx = this.arpPattern[subStep];
+          const noteFreq = chord.notes[noteIdx];
+          // Delicate human timing feel
+          this.playPianoNote(noteFreq, 2.2, subStep % 2 === 0 ? 0.055 : 0.038);
+
+          this.step++;
+          this.timer = setTimeout(tick, 520);
+        };
+        tick();
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timer) clearTimeout(this.timer);
+        if (this.customAudio) {
+          this.customAudio.pause();
+        }
+      }
+
+      toggle() {
+        if (this.isPlaying) {
+          this.stop();
+        } else {
+          this.start();
+        }
+        return this.isPlaying;
+      }
+
+      loadCustomFile(file) {
+        this.stop();
+        const url = URL.createObjectURL(file);
+        if (this.customAudio) {
+          this.customAudio.pause();
+        }
+        this.customAudio = new Audio(url);
+        this.customAudio.loop = true;
+        this.customAudio.volume = 0.65;
+        this.isPlaying = true;
+        this.customAudio.play().catch(() => {});
+      }
+    }
+
+    const music = new RomanticMusicBox();
+
+    /*************************************************************************
+     * 3. THREE.JS 3D ART GALLERY SCENE SETUP
+     *************************************************************************/
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x181316);
+    scene.fog = new THREE.FogExp2(0x181316, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 100);
+    // Player starts near the south entrance facing North into the gallery
+    const player = {
+      x: 0,
+      y: 1.7,
+      z: 14.5,
+      yaw: 0,
+      pitch: 0,
+      speed: 5.2,
+      radius: 0.65
+    };
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // Warm Museum Lighting
+    const ambientLight = new THREE.AmbientLight(0xfff1e0, 0.68);
+    scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xffeacc, 0x2b1e22, 0.45);
+    scene.add(hemiLight);
+
+    // Ceiling chandeliers / warm point lights along the hall
+    const ceilingLightZ = [-11, -3.5, 4, 11.5];
+    ceilingLightZ.forEach((zPos) => {
+      const pLight = new THREE.PointLight(0xffdfba, 0.75, 22, 1.5);
+      pLight.position.set(0, 5.4, zPos);
+      scene.add(pLight);
+
+      // Chandelier fixture mesh
+      const fixtureGeo = new THREE.CylinderGeometry(0.45, 0.6, 0.18, 24);
+      const fixtureMat = new THREE.MeshStandardMaterial({
+        color: 0xd4af37,
+        metalness: 0.7,
+        roughness: 0.25,
+        emissive: 0xffd28a,
+        emissiveIntensity: 0.45
+      });
+      const fixture = new THREE.Mesh(fixtureGeo, fixtureMat);
+      fixture.position.set(0, 5.85, zPos);
+      scene.add(fixture);
+    });
+
+    /*************************************************************************
+     * 4. PROCEDURAL GALLERY TEXTURES (Wood Floor, Plaster Walls, Title Banner)
+     *************************************************************************/
+    function createWoodFloorTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#3a261a";
+      ctx.fillRect(0, 0, 512, 512);
+
+      const rows = 8;
+      const cols = 4;
+      const w = 512 / cols;
+      const h = 512 / rows;
+
+      for (let r = 0; r < rows; r++) {
+        for (let col = 0; col < cols; col++) {
+          const offset = (r % 2) * (w / 2);
+          const x = (col * w + offset) % 512;
+          const y = r * h;
+          const shade = 48 + ((r * 7 + col * 13) % 18);
+          ctx.fillStyle = `rgb(${shade + 18}, ${shade}, ${shade - 12})`;
+          ctx.fillRect(x, y, w - 2, h - 2);
+          ctx.strokeStyle = "rgba(20, 12, 8, 0.45)";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, w - 2, h - 2);
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(10, 20);
+      return tex;
+    }
+
+    function createWallTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, "#2c2226");
+      grad.addColorStop(0.88, "#231a1e");
+      grad.addColorStop(0.89, "#d4af37");
+      grad.addColorStop(0.91, "#181114");
+      grad.addColorStop(1, "#140e10");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.repeat.set(8, 1);
+      return tex;
+    }
+
+    function createBannerTexture() {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#1b1316";
+      ctx.fillRect(0, 0, 1024, 256);
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(14, 14, 996, 228);
+
+      ctx.fillStyle = "#f3e5ab";
+      ctx.font = "bold 26px Georgia";
+      ctx.textAlign = "center";
+      ctx.fillText("HAPPY 7TH MONTH ANNIVERSARY", 512, 72);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "italic 54px Georgia";
+      ctx.fillText("Kaushadha & Nilakshi", 512, 142);
+
+      ctx.fillStyle = "#e8a598";
+      ctx.font = "24px Georgia";
+      ctx.fillText("“And I’ll keep choosing you every single day.”", 512, 202);
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    /*************************************************************************
+     * 5. GALLERY ARCHITECTURE & COLLISION BOXES
+     *************************************************************************/
+    const ROOM_W = 18;   // X from -9 to +9
+    const ROOM_L = 36;   // Z from -18 to +18
+    const ROOM_H = 6;    // Y from 0 to 6
+    const wallColliders = []; // Array of { minX, maxX, minZ, maxZ }
+
+    // Floor
+    const floorGeo = new THREE.PlaneGeometry(ROOM_W, ROOM_L);
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: createWoodFloorTexture(),
+      roughness: 0.35,
+      metalness: 0.08
+    });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    scene.add(floorMesh);
+
+    // Red/Gold Velvet Runner Carpet down the center aisle
+    const carpetGeo = new THREE.PlaneGeometry(3.2, 28);
+    const carpetMat = new THREE.MeshStandardMaterial({
+      color: 0x4a1822,
+      roughness: 0.85
+    });
+    const carpetMesh = new THREE.Mesh(carpetGeo, carpetMat);
+    carpetMesh.rotation.x = -Math.PI / 2;
+    carpetMesh.position.set(0, 0.01, 0);
+    scene.add(carpetMesh);
+
+    // Ceiling
+    const ceilGeo = new THREE.PlaneGeometry(ROOM_W, ROOM_L);
+    const ceilMat = new THREE.MeshStandardMaterial({ color: 0x161113, roughness: 0.9 });
+    const ceilMesh = new THREE.Mesh(ceilGeo, ceilMat);
+    ceilMesh.rotation.x = Math.PI / 2;
+    ceilMesh.position.y = ROOM_H;
+    scene.add(ceilMesh);
+
+    const wallMat = new THREE.MeshStandardMaterial({
+      map: createWallTexture(),
+      roughness: 0.75
+    });
+
+    function addWall(w, h, d, x, y, z, collide = true) {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const mesh = new THREE.Mesh(geo, wallMat);
+      mesh.position.set(x, y, z);
+      scene.add(mesh);
+      if (collide) {
+        wallColliders.push({
+          minX: x - w / 2 - player.radius,
+          maxX: x + w / 2 + player.radius,
+          minZ: z - d / 2 - player.radius,
+          maxZ: z + d / 2 + player.radius
+        });
+      }
+      return mesh;
+    }
+
+    // Outer Perimeter Walls
+    addWall(ROOM_W, ROOM_H, 0.5, 0, ROOM_H / 2, -ROOM_L / 2); // North wall (z = -18)
+    addWall(ROOM_W, ROOM_H, 0.5, 0, ROOM_H / 2, ROOM_L / 2);  // South wall (z = +18)
+    addWall(0.5, ROOM_H, ROOM_L, -ROOM_W / 2, ROOM_H / 2, 0); // West wall (x = -9)
+    addWall(0.5, ROOM_H, ROOM_L, ROOM_W / 2, ROOM_H / 2, 0);  // East wall (x = +9)
+
+    // Two Central Exhibition Partition Walls (creating an authentic art gallery loop)
+    // Partition 1 (North-Center: z = -6.5, width = 7.2m)
+    addWall(7.2, 4.4, 0.45, 0, 2.2, -6.5);
+    // Partition 2 (South-Center: z = 5.5, width = 7.2m)
+    addWall(7.2, 4.4, 0.45, 0, 2.2, 5.5);
+
+    // Grand Anniversary Title Sign above the North Wall
+    const bannerGeo = new THREE.PlaneGeometry(7.2, 1.8);
+    const bannerMat = new THREE.MeshBasicMaterial({ map: createBannerTexture() });
+    const bannerMesh = new THREE.Mesh(bannerGeo, bannerMat);
+    bannerMesh.position.set(0, 4.45, -17.7);
+    scene.add(bannerMesh);
+
+    // Also add a Welcome Banner facing the player right when they spawn (on South-Center Partition front face)
+    const entryBannerMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.6, 1.4),
+      bannerMat
+    );
+    entryBannerMesh.position.set(0, 3.55, 5.74);
+    scene.add(entryBannerMesh);
+
+    // Centerpiece Romantic Pedestal & Floating Golden Heart Sculpture at (0, 0, -0.5)
+    const pedGeo = new THREE.CylinderGeometry(0.65, 0.8, 1.1, 32);
+    const pedMat = new THREE.MeshStandardMaterial({ color: 0x2c2024, metalness: 0.3, roughness: 0.4 });
+    const pedestal = new THREE.Mesh(pedGeo, pedMat);
+    pedestal.position.set(0, 0.55, -0.5);
+    scene.add(pedestal);
+    wallColliders.push({ minX: -1.2, maxX: 1.2, minZ: -1.7, maxZ: 0.7 });
+
+    // Glowing Heart/Gem Sculpture on top of the pedestal
+    const gemGeo = new THREE.OctahedronGeometry(0.45, 1);
+    const gemMat = new THREE.MeshStandardMaterial({
+      color: 0xe8a598,
+      emissive: 0xd4af37,
+      emissiveIntensity: 0.4,
+      metalness: 0.8,
+      roughness: 0.15
+    });
+    const centerGem = new THREE.Mesh(gemGeo, gemMat);
+    centerGem.position.set(0, 1.65, -0.5);
+    scene.add(centerGem);
+
+    /*************************************************************************
+     * 6. 20 PICTURE FRAMES PLACEMENT & TEXTURE RENDERING
+     *************************************************************************/
+    // Exact coordinates & rotations for all 20 frames around the gallery walls
+    const FRAME_SLOTS = [
+      // West Wall (6 frames, facing East +X, ry = Math.PI / 2)
+      { x: -8.7, z: 12.5, ry: Math.PI / 2 },
+      { x: -8.7, z: 7.5,  ry: Math.PI / 2 },
+      { x: -8.7, z: 2.5,  ry: Math.PI / 2 },
+      { x: -8.7, z: -2.5, ry: Math.PI / 2 },
+      { x: -8.7, z: -7.5, ry: Math.PI / 2 },
+      { x: -8.7, z: -12.5, ry: Math.PI / 2 },
+
+      // North Wall (4 frames, facing South +Z, ry = 0)
+      { x: -6.0, z: -17.7, ry: 0 },
+      { x: -2.1, z: -17.7, ry: 0 },
+      { x: 2.1,  z: -17.7, ry: 0 },
+      { x: 6.0,  z: -17.7, ry: 0 },
+
+      // East Wall (6 frames, facing West -X, ry = -Math.PI / 2)
+      { x: 8.7, z: -12.5, ry: -Math.PI / 2 },
+      { x: 8.7, z: -7.5,  ry: -Math.PI / 2 },
+      { x: 8.7, z: -2.5,  ry: -Math.PI / 2 },
+      { x: 8.7, z: 2.5,   ry: -Math.PI / 2 },
+      { x: 8.7, z: 7.5,   ry: -Math.PI / 2 },
+      { x: 8.7, z: 12.5,  ry: -Math.PI / 2 },
+
+      // Central Partition Walls (4 frames along the central exhibition walls)
+      // South Partition Front (facing South +Z)
+      { x: -1.9, z: 5.75, ry: 0 },
+      { x: 1.9,  z: 5.75, ry: 0 },
+      // North Partition Back (facing South +Z toward center)
+      { x: -1.9, z: -6.25, ry: 0 },
+      { x: 1.9,  z: -6.25, ry: 0 }
+    ];
+
+    const frameObjects = []; // Stores { index, memory, group, artMat, frameMat, worldPos, normal, imageSrc }
+
+    // Create a stylized romantic placeholder texture if local image hasn't loaded yet
+    function createPlaceholderTexture(memory, index) {
+      const c = document.createElement("canvas");
+      c.width = 600;
+      c.height = 780;
+      const ctx = c.getContext("2d");
+
+      // Romantic warm gradient background
+      const grad = ctx.createLinearGradient(0, 0, 600, 780);
+      const hues = [345, 25, 355, 15, 335];
+      const h = hues[index % hues.length];
+      grad.addColorStop(0, `hsl(${h}, 32%, 22%)`);
+      grad.addColorStop(0.5, `hsl(${h + 10}, 28%, 16%)`);
+      grad.addColorStop(1, `hsl(${h}, 35%, 11%)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 600, 780);
+
+      // Decorative inner gold border
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.65)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(28, 28, 544, 724);
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.25)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(40, 40, 520, 700);
+
+      // Memory number badge
+      ctx.fillStyle = "#f3e5ab";
+      ctx.font = "bold 22px Georgia";
+      ctx.textAlign = "center";
+      ctx.fillText(`MEMORY #${index + 1}`, 300, 120);
+
+      // Heart emblem
+      ctx.fillStyle = "#e8a598";
+      ctx.font = "68px Georgia";
+      ctx.fillText("♥", 300, 240);
+
+      // Title wrapped
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 32px Georgia";
+      wrapText(ctx, memory.title, 300, 330, 460, 42);
+
+      // Date
+      ctx.fillStyle = "#d4af37";
+      ctx.font = "italic 24px Georgia";
+      ctx.fillText(memory.date, 300, 460);
+
+      // Short note preview
+      ctx.fillStyle = "rgba(253, 251, 247, 0.82)";
+      ctx.font = "italic 20px Georgia";
+      wrapText(ctx, `“${memory.note}”`, 300, 535, 450, 30);
+
+      // Filename hint at bottom
+      ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+      ctx.font = "15px sans-serif";
+      ctx.fillText(memory.file, 300, 720);
+
+      const tex = new THREE.CanvasTexture(c);
+      return { tex, dataUrl: c.toDataURL("image/jpeg", 0.85) };
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      let curY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, curY);
+          line = words[n] + " ";
+          curY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, curY);
+    }
+
+    function createPlaqueTexture(index, title, date) {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#1b1416";
+      ctx.fillRect(0, 0, 512, 128);
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(6, 6, 500, 116);
+
+      ctx.fillStyle = "#f3e5ab";
+      ctx.font = "bold 24px Georgia";
+      ctx.textAlign = "center";
+      ctx.fillText(`${index + 1}. ${title.slice(0, 34)}`, 256, 54);
+
+      ctx.fillStyle = "#e8a598";
+      ctx.font = "italic 20px Georgia";
+      ctx.fillText(date, 256, 94);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Build all 20 3D Picture Frames
+    FRAME_SLOTS.forEach((slot, idx) => {
+      const mem = memories[idx];
+      const group = new THREE.Group();
+      group.position.set(slot.x, 2.15, slot.z);
+      group.rotation.y = slot.ry;
+
+      const isLandscape = mem.aspect && mem.aspect > 1.05;
+      const frameW = isLandscape ? 2.1 : 1.55;
+      const frameH = isLandscape ? 1.6 : 2.05;
+
+      // Outer ornate gold frame
+      const outerGeo = new THREE.BoxGeometry(frameW + 0.18, frameH + 0.18, 0.08);
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: 0xc59b27,
+        metalness: 0.65,
+        roughness: 0.3,
+        emissive: 0x000000
+      });
+      const outerMesh = new THREE.Mesh(outerGeo, frameMat);
+      group.add(outerMesh);
+
+      // Cream museum matte board
+      const matteGeo = new THREE.PlaneGeometry(frameW + 0.02, frameH + 0.02);
+      const matteMat = new THREE.MeshBasicMaterial({ color: 0xf6efe2 });
+      const matteMesh = new THREE.Mesh(matteGeo, matteMat);
+      matteMesh.position.z = 0.043;
+      group.add(matteMesh);
+
+      // Placeholder canvas texture initially
+      const placeholder = createPlaceholderTexture(mem, idx);
+      const artGeo = new THREE.PlaneGeometry(frameW - 0.12, frameH - 0.12);
+      const artMat = new THREE.MeshBasicMaterial({ map: placeholder.tex });
+      const artMesh = new THREE.Mesh(artGeo, artMat);
+      artMesh.position.z = 0.048;
+      group.add(artMesh);
+
+      // Museum Plaque below frame
+      const plaqueGeo = new THREE.PlaneGeometry(0.95, 0.24);
+      const plaqueMat = new THREE.MeshBasicMaterial({
+        map: createPlaqueTexture(idx, mem.title, mem.date)
+      });
+      const plaqueMesh = new THREE.Mesh(plaqueGeo, plaqueMat);
+      plaqueMesh.position.set(0, -frameH / 2 - 0.24, 0.03);
+      group.add(plaqueMesh);
+
+      // Museum Lamp Fixture above frame
+      const lampBarGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.35);
+      const lampBar = new THREE.Mesh(lampBarGeo, frameMat);
+      lampBar.rotation.x = Math.PI / 2;
+      lampBar.position.set(0, frameH / 2 + 0.2, 0.18);
+      group.add(lampBar);
+
+      scene.add(group);
+
+      // Compute forward normal vector of the frame
+      const normal = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), slot.ry);
+
+      const frameObj = {
+        index: idx,
+        memory: mem,
+        group,
+        artMat,
+        plaqueMat,
+        frameMat,
+        worldPos: new THREE.Vector3(slot.x, 1.7, slot.z),
+        normal,
+        imageSrc: mem.customDataUrl || placeholder.dataUrl,
+        loadedRealPhoto: Boolean(mem.customDataUrl)
+      };
+      frameObjects.push(frameObj);
+
+      // If customDataUrl is saved in memory, apply it immediately; else try loading relative file path
+      if (mem.customDataUrl) {
+        applyImageUrlToFrame(frameObj, mem.customDataUrl, true);
+      } else {
+        tryAutoLoadRelativeImage(frameObj);
+      }
+    });
+
+    function applyImageUrlToFrame(frameObj, url, isReal = true) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        // Downscale onto an offscreen canvas so WebGL textures stay fast & mobile-safe
+        const maxDim = 1024;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const tex = new THREE.CanvasTexture(c);
+        frameObj.artMat.map = tex;
+        frameObj.artMat.needsUpdate = true;
+        frameObj.imageSrc = c.toDataURL("image/jpeg", 0.84);
+        frameObj.loadedRealPhoto = isReal;
+      };
+      img.onerror = () => {
+        // Keep the stylized romantic placeholder if not in the same directory yet
+      };
+      img.src = url;
+    }
+
+    function tryAutoLoadRelativeImage(frameObj) {
+      const encodedName = encodeURIComponent(frameObj.memory.file);
+      // Try current folder "./<filename>" and parent folder "../<filename>"
+      const testImg = new Image();
+      testImg.onload = () => applyImageUrlToFrame(frameObj, `./${encodedName}`, true);
+      testImg.onerror = () => {
+        const parentImg = new Image();
+        parentImg.onload = () => applyImageUrlToFrame(frameObj, `../${encodedName}`, true);
+        parentImg.src = `../${encodedName}`;
+      };
+      testImg.src = `./${encodedName}`;
+    }
+
+    /*************************************************************************
+     * 7. FLOATING GOLDEN DUST / ROMANTIC PARTICLES
+     *************************************************************************/
+    const particleCount = 160;
+    const particleGeo = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 16;
+      positions[i * 3 + 1] = 0.5 + Math.random() * 4.8;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 32;
+    }
+    particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const particleMat = new THREE.PointsMaterial({
+      color: 0xf3e5ab,
+      size: 0.06,
+      transparent: true,
+      opacity: 0.65
+    });
+    const particles = new THREE.Points(particleGeo, particleMat);
+    scene.add(particles);
+
+    /*************************************************************************
+     * 8. PLAYER MOVEMENT & LOOK CONTROLS (Desktop Keyboard/Mouse + Mobile Touch)
+     *************************************************************************/
+    const keys = { w: false, a: false, s: false, d: false, up: false, down: false, left: false, right: false };
+    let isModalOpen = false;
+    let isGalleryStarted = false;
+    let activeNearFrame = null;
+
+    window.addEventListener("keydown", (e) => {
+      if (isModalOpen) {
+        if (e.key === "Escape") closePhotoModal();
+        if (e.key === "ArrowRight") navigateModal(1);
+        if (e.key === "ArrowLeft") navigateModal(-1);
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (k === "w") keys.w = true;
+      if (k === "s") keys.s = true;
+      if (k === "a") keys.a = true;
+      if (k === "d") keys.d = true;
+      if (e.key === "ArrowUp") keys.up = true;
+      if (e.key === "ArrowDown") keys.down = true;
+      if (e.key === "ArrowLeft") keys.left = true;
+      if (e.key === "ArrowRight") keys.right = true;
+
+      if ((k === "e" || e.key === " " || e.key === "Enter") && activeNearFrame) {
+        e.preventDefault();
+        openPhotoModal(activeNearFrame.index);
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "w") keys.w = false;
+      if (k === "s") keys.s = false;
+      if (k === "a") keys.a = false;
+      if (k === "d") keys.d = false;
+      if (e.key === "ArrowUp") keys.up = false;
+      if (e.key === "ArrowDown") keys.down = false;
+      if (e.key === "ArrowLeft") keys.left = false;
+      if (e.key === "ArrowRight") keys.right = false;
+    });
+
+    // Desktop Mouse Drag / PointerLock Look
+    let isDraggingLook = false;
+    let prevMouseX = 0;
+    let prevMouseY = 0;
+
+    renderer.domElement.addEventListener("mousedown", (e) => {
+      if (isModalOpen || !isGalleryStarted) return;
+      isDraggingLook = true;
+      prevMouseX = e.clientX;
+      prevMouseY = e.clientY;
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDraggingLook = false;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (isModalOpen || !isGalleryStarted) return;
+      if (document.pointerLockElement === renderer.domElement) {
+        player.yaw -= e.movementX * 0.0022;
+        player.pitch = Math.max(-0.65, Math.min(0.65, player.pitch - e.movementY * 0.0022));
+      } else if (isDraggingLook) {
+        const dx = e.clientX - prevMouseX;
+        const dy = e.clientY - prevMouseY;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+        player.yaw -= dx * 0.0045;
+        player.pitch = Math.max(-0.65, Math.min(0.65, player.pitch - dy * 0.0045));
+      }
+    });
+
+    // Double-click canvas to toggle optional PointerLock on Laptop
+    renderer.domElement.addEventListener("dblclick", () => {
+      if (!isModalOpen && isGalleryStarted && renderer.domElement.requestPointerLock) {
+        renderer.domElement.requestPointerLock();
+      }
+    });
+
+    // Mobile Virtual Joystick (Bottom-Left)
+    const joystickZone = document.getElementById("joystick-zone");
+    const joystickKnob = document.getElementById("joystick-knob");
+    let joyActive = false;
+    let joyTouchId = null;
+    let joyVec = { x: 0, y: 0 }; // x: strafe (-1..1), y: forward/back (-1..1)
+
+    function updateJoystick(clientX, clientY) {
+      const rect = joystickZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width / 2 - 16;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joystickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      joyVec.x = dx / maxR;
+      joyVec.y = -dy / maxR; // Up is positive forward
+    }
+
+    function resetJoystick() {
+      joyActive = false;
+      joyTouchId = null;
+      joyVec.x = 0;
+      joyVec.y = 0;
+      joystickKnob.style.transform = "translate(-50%, -50%)";
+    }
+
+    joystickZone.addEventListener("touchstart", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      joyActive = true;
+      joyTouchId = t.identifier;
+      updateJoystick(t.clientX, t.clientY);
+    }, { passive: false });
+
+    joystickZone.addEventListener("touchmove", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joyTouchId) {
+          updateJoystick(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+        }
+      }
+    }, { passive: false });
+
+    joystickZone.addEventListener("touchend", (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joyTouchId) {
+          resetJoystick();
+        }
+      }
+    });
+
+    // Touch-Look anywhere else on the screen for phones/tablets
+    let lookTouchId = null;
+    let lastLookX = 0;
+    let lastLookY = 0;
+
+    renderer.domElement.addEventListener("touchstart", (e) => {
+      if (isModalOpen || !isGalleryStarted) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier !== joyTouchId && lookTouchId === null) {
+          lookTouchId = t.identifier;
+          lastLookX = t.clientX;
+          lastLookY = t.clientY;
+        }
+      }
+    }, { passive: true });
+
+    renderer.domElement.addEventListener("touchmove", (e) => {
+      if (isModalOpen || !isGalleryStarted) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === lookTouchId) {
+          const dx = t.clientX - lastLookX;
+          const dy = t.clientY - lastLookY;
+          lastLookX = t.clientX;
+          lastLookY = t.clientY;
+          player.yaw -= dx * 0.0055;
+          player.pitch = Math.max(-0.6, Math.min(0.6, player.pitch - dy * 0.0045));
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchend", (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === lookTouchId) {
+          lookTouchId = null;
+        }
+      }
+    });
+
+    /*************************************************************************
+     * 9. COLLISION CHECK & PROXIMITY DETECTION ("Wanna look?")
+     *************************************************************************/
+    function canMoveTo(nx, nz) {
+      for (const box of wallColliders) {
+        if (nx > box.minX && nx < box.maxX && nz > box.minZ && nz < box.maxZ) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    const promptEl = document.getElementById("wanna-look-prompt");
+    const promptTitleEl = document.getElementById("prompt-frame-title");
+    const crosshairEl = document.getElementById("crosshair");
+
+    function updateProximityPrompt() {
+      if (isModalOpen || !isGalleryStarted) {
+        promptEl.classList.remove("visible");
+        return;
+      }
+
+      const playerPos = new THREE.Vector3(player.x, 1.7, player.z);
+      const lookDir = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), player.yaw);
+
+      let bestFrame = null;
+      let bestScore = Infinity;
+
+      for (const f of frameObjects) {
+        const dist = playerPos.distanceTo(f.worldPos);
+        // Must be within 3.9 meters of the picture
+        if (dist < 3.9) {
+          const toFrame = new THREE.Vector3().subVectors(f.worldPos, playerPos).normalize();
+          const facingDot = lookDir.dot(toFrame);
+          // Check that player is generally facing the frame and standing in front of it
+          const inFrontDot = toFrame.dot(f.normal);
+          if (facingDot > 0.35 && inFrontDot < -0.2) {
+            const score = dist - facingDot * 1.2;
+            if (score < bestScore) {
+              bestScore = score;
+              bestFrame = f;
+            }
+          }
+        }
+      }
+
+      // Highlight nearest frame and show "Wanna look?" prompt
+      frameObjects.forEach((f) => {
+        if (f === bestFrame) {
+          f.frameMat.emissive.setHex(0x4a3808);
+        } else {
+          f.frameMat.emissive.setHex(0x000000);
+        }
+      });
+
+      if (bestFrame) {
+        activeNearFrame = bestFrame;
+        promptTitleEl.textContent = `${bestFrame.index + 1}. ${bestFrame.memory.title}`;
+        promptEl.classList.add("visible");
+        crosshairEl.classList.add("active");
+      } else {
+        activeNearFrame = null;
+        promptEl.classList.remove("visible");
+        crosshairEl.classList.remove("active");
+      }
+    }
+
+    /*************************************************************************
+     * 10. MODAL INSPECTION & CUSTOMIZATION ("Wanna look?" Action)
+     *************************************************************************/
+    let currentModalIdx = 0;
+    const modalEl = document.getElementById("photo-modal");
+    const modalImg = document.getElementById("modal-img");
+    const modalDate = document.getElementById("modal-date");
+    const modalCounter = document.getElementById("modal-counter");
+    const modalTitle = document.getElementById("modal-title");
+    const modalNote = document.getElementById("modal-note");
+    const progressText = document.getElementById("progress-text");
+    const editForm = document.getElementById("edit-form");
+
+    function openPhotoModal(idx) {
+      if (document.pointerLockElement) {
+        document.exitPointerLock();
+      }
+      currentModalIdx = (idx + frameObjects.length) % frameObjects.length;
+      const f = frameObjects[currentModalIdx];
+      const mem = f.memory;
+
+      modalImg.src = f.imageSrc;
+      modalDate.textContent = mem.date;
+      modalCounter.textContent = `Memory ${currentModalIdx + 1} of ${frameObjects.length}`;
+      modalTitle.textContent = mem.title;
+      modalNote.textContent = `“${mem.note}”`;
+
+      editForm.classList.remove("active");
+      isModalOpen = true;
+      modalEl.classList.add("open");
+
+      viewedSet.add(currentModalIdx);
+      progressText.textContent = `${viewedSet.size} / ${frameObjects.length} Viewed`;
+    }
+
+    function closePhotoModal() {
+      isModalOpen = false;
+      modalEl.classList.remove("open");
+      editForm.classList.remove("active");
+    }
+
+    function navigateModal(dir) {
+      openPhotoModal(currentModalIdx + dir);
+    }
+
+    document.getElementById("wanna-look-btn").addEventListener("click", () => {
+      if (activeNearFrame) openPhotoModal(activeNearFrame.index);
+    });
+
+    document.getElementById("close-modal-btn").addEventListener("click", closePhotoModal);
+    document.getElementById("prev-memory-btn").addEventListener("click", () => navigateModal(-1));
+    document.getElementById("next-memory-btn").addEventListener("click", () => navigateModal(1));
+
+    // Teleport to next unviewed memory ("Next Memory" button in HUD)
+    document.getElementById("next-unviewed-btn").addEventListener("click", () => {
+      let targetIdx = 0;
+      for (let i = 0; i < frameObjects.length; i++) {
+        if (!viewedSet.has(i)) {
+          targetIdx = i;
+          break;
+        }
+      }
+      if (viewedSet.size === frameObjects.length) {
+        targetIdx = ((activeNearFrame ? activeNearFrame.index : -1) + 1) % frameObjects.length;
+      }
+      const f = frameObjects[targetIdx];
+      // Place player 2.4m in front of the target frame facing it directly
+      player.x = f.worldPos.x + f.normal.x * 2.45;
+      player.z = f.worldPos.z + f.normal.z * 2.45;
+      player.yaw = Math.atan2(f.normal.x, f.normal.z);
+      player.pitch = 0;
+    });
+
+    // Inline Editing of Caption, Date, Note, or Photo
+    const editTitleInput = document.getElementById("edit-title-input");
+    const editDateInput = document.getElementById("edit-date-input");
+    const editNoteInput = document.getElementById("edit-note-input");
+
+    document.getElementById("toggle-edit-btn").addEventListener("click", () => {
+      const mem = frameObjects[currentModalIdx].memory;
+      editTitleInput.value = mem.title;
+      editDateInput.value = mem.date;
+      editNoteInput.value = mem.note;
+      editForm.classList.toggle("active");
+    });
+
+    document.getElementById("cancel-edit-btn").addEventListener("click", () => {
+      editForm.classList.remove("active");
+    });
+
+    document.getElementById("save-edit-btn").addEventListener("click", () => {
+      const f = frameObjects[currentModalIdx];
+      f.memory.title = editTitleInput.value.trim() || f.memory.title;
+      f.memory.date = editDateInput.value.trim() || f.memory.date;
+      f.memory.note = editNoteInput.value.trim() || f.memory.note;
+
+      // Update modal & 3D plaque
+      modalTitle.textContent = f.memory.title;
+      modalDate.textContent = f.memory.date;
+      modalNote.textContent = `“${f.memory.note}”`;
+      f.plaqueMat.map = createPlaqueTexture(f.index, f.memory.title, f.memory.date);
+      f.plaqueMat.needsUpdate = true;
+
+      if (!f.loadedRealPhoto) {
+        const ph = createPlaceholderTexture(f.memory, f.index);
+        f.artMat.map = ph.tex;
+        f.artMat.needsUpdate = true;
+        f.imageSrc = ph.dataUrl;
+      }
+
+      saveMemoriesToStorage();
+      editForm.classList.remove("active");
+    });
+
+    function saveMemoriesToStorage() {
+      try {
+        localStorage.setItem("kn_anniversary_memories_v1", JSON.stringify(memories));
+      } catch (err) {
+        // Ignore storage quota warnings if large Base64 images are stored
+      }
+    }
+
+    /*************************************************************************
+     * 11. FOLDER / PHOTO LOADING & SINGLE-FILE PHONE EXPORT
+     *************************************************************************/
+    const folderInput = document.getElementById("folder-input");
+    const multiPhotoInput = document.getElementById("multi-photo-input");
+    const singlePhotoInput = document.getElementById("single-photo-input");
+    const audioFileInput = document.getElementById("audio-file-input");
+    const folderStatus = document.getElementById("folder-status");
+
+    document.getElementById("start-load-folder-btn").addEventListener("click", () => folderInput.click());
+    document.getElementById("load-folder-hud-btn").addEventListener("click", () => folderInput.click());
+    document.getElementById("start-load-files-btn").addEventListener("click", () => multiPhotoInput.click());
+    document.getElementById("replace-photo-btn").addEventListener("click", () => singlePhotoInput.click());
+    document.getElementById("custom-music-btn").addEventListener("click", () => audioFileInput.click());
+
+    function handleSelectedImageFiles(fileList) {
+      const files = Array.from(fileList).filter((f) =>
+        /\.(jpe?g|png|webp)$/i.test(f.name)
+      );
+      if (!files.length) return;
+
+      let matchedCount = 0;
+      const unmatchedFiles = [];
+
+      // First pass: exact filename match against our 20 memories from "Pics of us"
+      files.forEach((file) => {
+        const matchObj = frameObjects.find(
+          (fo) => fo.memory.file.toLowerCase() === file.name.toLowerCase()
+        );
+        if (matchObj) {
+          const url = URL.createObjectURL(file);
+          applyImageUrlToFrame(matchObj, url, true);
+          matchedCount++;
+        } else {
+          unmatchedFiles.push(file);
+        }
+      });
+
+      // Second pass: if user picked arbitrary photos, fill any remaining placeholder frames
+      unmatchedFiles.forEach((file) => {
+        const targetObj = frameObjects.find((fo) => !fo.loadedRealPhoto) || frameObjects[matchedCount % frameObjects.length];
+        if (targetObj) {
+          const url = URL.createObjectURL(file);
+          applyImageUrlToFrame(targetObj, url, true);
+          matchedCount++;
+        }
+      });
+
+      folderStatus.textContent = `✓ Loaded ${Math.min(matchedCount, 20)} photos into the 3D gallery frames!`;
+    }
+
+    folderInput.addEventListener("change", (e) => handleSelectedImageFiles(e.target.files));
+    multiPhotoInput.addEventListener("change", (e) => handleSelectedImageFiles(e.target.files));
+
+    singlePhotoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const f = frameObjects[currentModalIdx];
+      applyImageUrlToFrame(f, url, true);
+      setTimeout(() => {
+        modalImg.src = f.imageSrc;
+      }, 250);
+    });
+
+    audioFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      music.loadCustomFile(file);
+      document.getElementById("music-toggle-btn").textContent = "🎵 Music: On";
+    });
+
+    document.getElementById("music-toggle-btn").addEventListener("click", (e) => {
+      const playing = music.toggle();
+      e.target.textContent = playing ? "🎵 Music: On" : "🔇 Music: Off";
+    });
+
+    // Export a self-contained single-file HTML with all current photos baked in as Base64
+    // so it can be sent via WhatsApp/AirDrop to any phone and played offline!
+    document.getElementById("export-phone-btn").addEventListener("click", () => {
+      const exportMemories = frameObjects.map((fo) => ({
+        ...fo.memory,
+        customDataUrl: fo.imageSrc
+      }));
+      const currentHtml = document.documentElement.outerHTML;
+      const injectedScript = `localStorage.setItem("kn_anniversary_memories_v1", ${JSON.stringify(JSON.stringify(exportMemories))});\n    let memories =`;
+      const standaloneHtml = "<!DOCTYPE html>\n" + currentHtml.replace("let memories =", injectedScript);
+
+      const blob = new Blob([standaloneHtml], { type: "text/html" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Kaushadha_Nilakshi_7th_Month_Gallery_Phone.html";
+      a.click();
+    });
+
+    // Enter Gallery Button
+    document.getElementById("enter-gallery-btn").addEventListener("click", () => {
+      document.getElementById("start-overlay").classList.add("hidden");
+      isGalleryStarted = true;
+      music.start();
+    });
+
+    /*************************************************************************
+     * 12. MAIN RENDER & ANIMATION LOOP
+     *************************************************************************/
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const elapsed = clock.getElapsedTime();
+
+      // Rotate centerpiece gem gently
+      centerGem.rotation.y = elapsed * 0.8;
+      centerGem.position.y = 1.65 + Math.sin(elapsed * 2) * 0.08;
+
+      // Drift golden particles gently
+      particles.rotation.y = elapsed * 0.03;
+
+      if (isGalleryStarted && !isModalOpen) {
+        let forwardInput = 0;
+        let strafeInput = 0;
+
+        if (keys.w || keys.up) forwardInput += 1;
+        if (keys.s || keys.down) forwardInput -= 1;
+        if (keys.d || keys.right) strafeInput += 1;
+        if (keys.a || keys.left) strafeInput -= 1;
+
+        if (joyActive) {
+          forwardInput += joyVec.y;
+          strafeInput += joyVec.x;
+        }
+
+        // Normalize movement vector
+        const mag = Math.hypot(forwardInput, strafeInput);
+        if (mag > 1) {
+          forwardInput /= mag;
+          strafeInput /= mag;
+        }
+
+        if (Math.abs(forwardInput) > 0.01 || Math.abs(strafeInput) > 0.01) {
+          const sinY = Math.sin(player.yaw);
+          const cosY = Math.cos(player.yaw);
+
+          const moveX = (-sinY * forwardInput + cosY * strafeInput) * player.speed * dt;
+          const moveZ = (-cosY * forwardInput - sinY * strafeInput) * player.speed * dt;
+
+          // Sliding wall collision check on X and Z axes independently
+          if (canMoveTo(player.x + moveX, player.z)) {
+            player.x += moveX;
+          }
+          if (canMoveTo(player.x, player.z + moveZ)) {
+            player.z += moveZ;
+          }
+
+          // Subtle head-bob while walking
+          player.y = 1.7 + Math.sin(elapsed * 9) * 0.035 * Math.min(mag, 1);
+        } else {
+          player.y += (1.7 - player.y) * 0.15;
+        }
+
+        // Update Camera Position & Orientation
+        camera.position.set(player.x, player.y, player.z);
+        camera.rotation.order = "YXZ";
+        camera.rotation.y = player.yaw;
+        camera.rotation.x = player.pitch;
+
+        // Check proximity to all 20 frames
+        updateProximityPrompt();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // Responsive Resize
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

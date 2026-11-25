@@ -1,0 +1,16 @@
+7TH MONTH ANNIVERSARY 3D ART GALLERY — KAUSHADHA & NILAKSHI
+===========================================================
+
+HOW TO PLAY ON YOUR LAPTOP:
+1. Place `index.html` directly inside your `/Users/kaushadha/Downloads/Pics of us` folder and double-click `index.html` to open it in any browser (Safari, Chrome, Edge, or Firefox).
+   - Or open `index.html` from anywhere and click the "📁 Select 'Pics of us' Folder" button on the welcome screen to load all 20 photos at once.
+2. Click "✨ Enter Our Gallery" to start the romantic background music and step inside.
+3. Walk around anywhere using W, A, S, D or the Arrow Keys, and drag your mouse (or double-click for full mouse-look) to look around in 360°.
+4. When you walk near any of the 20 framed pictures, the "✨ Wanna look?" prompt appears—click it or press E / Space to view the photo, date, caption, and romantic note.
+5. Click "✏️ Edit Note" inside any photo popup to customize its title, date, note, or swap the photo at any time.
+
+HOW TO PLAY ON PHONES (IPHONE / ANDROID):
+1. Once you have loaded your photos on your laptop, click the "📱 Save for Phone" button in the top-right bar of the game.
+2. This downloads a single self-contained file (`Kaushadha_Nilakshi_7th_Month_Gallery_Phone.html`) with all 20 photos and captions embedded right inside it.
+3. Send that file to your phone (or Nilakshi's phone) via AirDrop, WhatsApp, Telegram, or Google Drive and open it in Safari or Chrome.
+4. Use the bottom-left virtual joystick to walk around, swipe anywhere on the screen to look around, and tap "✨ Wanna look?" when standing near any picture frame!
